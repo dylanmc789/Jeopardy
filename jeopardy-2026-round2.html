@@ -2935,7 +2935,7 @@ pageTracker._trackPageview();
 // Manual-start countdown for each clue. T = start/pause, R = reset.
 // Flashes across the whole page for the last 10 seconds and plays a buzzer at zero.
 var jTimer = (function(){
-    var SECONDS = 45;   // timer length in seconds
+    var SECONDS = 30;   // timer length in seconds
     var FLASH_AT = 10;
     var left = SECONDS, handle = null, audioCtx = null, doneTimeout = null;
     var display = document.getElementById("jt-display");
