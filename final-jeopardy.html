@@ -132,7 +132,7 @@
 
 <header>
   <h1>FINAL JEOPARDY!</h1>
-  <p>Pick a clue by its year</p>
+  <p>Pick a question</p>
 </header>
 
 <main id="picker"></main>
@@ -163,69 +163,64 @@
   </div>
 </section>
 
-<!-- Jeopardy "Think!" music. Put the file at images/final-jeopardy/think.mp3 -->
-<audio id="think" src="images/final-jeopardy/think.mp3" preload="auto"></audio>
+<!-- Jeopardy "Think!" music. Put the file at images/final-jeopardy/think.m4a -->
+<audio id="think" src="images/final-jeopardy/think.m4a" preload="auto"></audio>
 
 <script>
 // ------------------------------------------------------------------
-// Final Jeopardy clues. Newest game first. "label" is what shows on the
-// tile; "aired" (optional) is the year the clue originally aired.
+// Final Jeopardy clues, newest first. "label" is what shows on the tile:
+// the year the clue was added, with a/b/c... when a year has more than one.
 // ------------------------------------------------------------------
 var GAMES = [
   {
-    name: "2026",
+    name: "",
     clues: [
-      { label: "1993", aired: 1993, category: "Famous Structures",
+      { label: "2026a", category: "Religion",
+        clue: "A Mennonite leader who was pro-foot washing & anti-beard trimming gave his name to this group",
+        answer: "Who are the Amish?" },
+      { label: "2026b", category: "Famous Structures",
         clue: "Prior to the completion of the Eiffel Tower, this U.S. structure was the world's tallest",
         answer: "What is the Washington Monument?" },
-      { label: "1995", aired: 1995, category: "The Southern U.S.",
-        clue: "At 345 feet, this southern state's highest elevation is the lowest among the 50 states",
-        answer: "What is Florida?" },
-      { label: "2003", aired: 2003, category: "Historic Americans",
+      { label: "2026c", category: "Historic Americans",
         clue: "Elizabeth Shoumatoff was sketching his portrait when he fell unconscious April 12, 1945; he died 2 hours later",
         answer: "Who is Franklin D. Roosevelt?" },
-      { label: "2008", aired: 2008, category: "Religion",
-        clue: "A Mennonite leader who was pro-foot washing & anti-beard trimming gave his name to this group",
-        answer: "Who are the Amish?" }
-    ]
-  },
-  {
-    name: "Earlier games",
-    clues: [
-      { label: "2025", category: "The 1930s",
-        clue: "Roosevelt's first fireside chat was designed to bolster the public's confidence in these",
-        answer: "The banks" },
-      { label: "2025", category: "Imposters",
+      { label: "2026d", category: "The Southern U.S.",
+        clue: "At 345 feet, this southern state's highest elevation is the lowest among the 50 states",
+        answer: "What is Florida?" },
+      { label: "2025a", category: "Imposters",
         clue: "There has been a secret team of imposters that has been placed on each team. Their goal is to prevent the team they are placed with from correctly answering questions. Each time a question was answered incorrectly, that question's score was added to the team's total. That team total is now at ____. Each team must now try and identify their imposter. You will have 30 seconds to deliberate, then you will vote. If the imposter gets the most votes, then your team will win your wager. If the imposter ties or gets fewer votes than someone else, the imposter team will get your wager.",
         answer: "Vote!" },
+      { label: "2025b", category: "The 1930s",
+        clue: "Roosevelt's first fireside chat was designed to bolster the public's confidence in these",
+        answer: "The banks" },
       { label: "2024", category: "Southeast Asia",
         clue: "It's the only country in Southeast Asia with a Christian majority",
         answer: "The Philippines" },
-      { label: "2023", category: "Landmarks",
+      { label: "2023a", category: "Landmarks",
         clue: "Which two Great Lakes meet at Niagara Falls?",
         answer: "Ontario and Erie" },
-      { label: "2023", category: "Driving the USA",
+      { label: "2023b", category: "Driving the USA",
         clue: "It's the state with the most miles of interstate highway, more than 3,200; one interstate accounts for 1/4 of that mileage",
         answer: "Texas" },
-      { label: "2023", category: "Sports & the Movies",
+      { label: "2023c", category: "Sports & the Movies",
         clue: "A Geena Davis Institute study found shortly after a 2012 franchise film's release, women's participation in this sport rose 105%",
         answer: "Archery" },
-      { label: "2021", category: "Word Origins",
+      { label: "2021a", category: "Word Origins",
         clue: "Today meaning a self-employed person, this term derives from medieval knights who sold their skills",
         answer: "Freelance" },
-      { label: "2021", category: "Asia",
+      { label: "2021b", category: "Asia",
         clue: "Consisting of a peninsula & 2 islands, it was the longest-lasting European colony in Asia: 442 years, ending in 1999",
         answer: "Macau" },
-      { label: "2021", category: "The Calendar",
+      { label: "2021c", category: "The Calendar",
         clue: "Of the 12 animals that represent years in the Chinese calendar, 2 of the 3 that are not mammals",
         answer: "The snake, the rooster, and the dragon" },
-      { label: "2021", category: "Websites",
+      { label: "2021d", category: "Websites",
         clue: "A slang term for Harvard's freshman register gave this website its name",
         answer: "Facebook" },
-      { label: "2021", category: "Classic Films",
+      { label: "2021e", category: "Classic Films",
         clue: "A short feature called \"Salzburg Sight & Sound\" is included with the DVD 35th anniversary edition of this film",
         answer: "The Sound of Music" },
-      { label: "2021", category: "Cartoon Science",
+      { label: "2021f", category: "Cartoon Science",
         clue: "According to Chuck Jones, whenever possible, this force of nature was to be Wile E. Coyote's greatest enemy",
         answer: "Gravity" },
       { label: "2020", category: "The Napoleonic Era",
@@ -258,10 +253,12 @@ think.addEventListener("error", function () { musicMissing = true; });
 
 GAMES.forEach(function (game, g) {
   var sec = document.createElement("section");
-  sec.className = "game" + (g === 0 ? " featured" : "");
-  var h = document.createElement("h2");
-  h.textContent = game.name;
-  sec.appendChild(h);
+  sec.className = "game";
+  if (game.name) {
+    var h = document.createElement("h2");
+    h.textContent = game.name;
+    sec.appendChild(h);
+  }
   var grid = document.createElement("div");
   grid.className = "tiles";
   game.clues.forEach(function (c, i) {
@@ -270,7 +267,7 @@ GAMES.forEach(function (game, g) {
     b.type = "button";
     b.className = "tile" + (used[id] ? " used" : "");
     b.textContent = c.label;
-    b.setAttribute("aria-label", game.name + " clue, " + c.label);
+    b.setAttribute("aria-label", "Final Jeopardy " + c.label);
     b.addEventListener("click", function () { openClue(c, b, id); });
     grid.appendChild(b);
   });
@@ -336,7 +333,7 @@ function startMusic() {
     p.catch(function () {
       musicBtn.textContent = "Play music";
       musicNote.textContent = musicMissing
-        ? "Music file not found: add images/final-jeopardy/think.mp3"
+        ? "Music file not found: add images/final-jeopardy/think.m4a"
         : "Press “Play music” to start the music.";
     });
   }
@@ -353,7 +350,7 @@ musicBtn.addEventListener("click", function () {
     musicNote.textContent = "";
     if (p && p.catch) p.catch(function () {
       musicBtn.textContent = "Play music";
-      musicNote.textContent = "Music file not found: add images/final-jeopardy/think.mp3";
+      musicNote.textContent = "Music file not found: add images/final-jeopardy/think.m4a";
     });
   } else {
     think.pause();
