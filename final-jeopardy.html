@@ -28,7 +28,7 @@
   header p { margin: 8px 0 0; color: #c9cff5; }
 
   /* ---------- picker ---------- */
-  #picker { flex: 1; padding: 16px 4vw 40px; overflow-y: auto; }
+  #picker { flex: 1; padding: 16px 4vw calc(var(--teams-h, 0px) + 40px); overflow-y: auto; }
   .game { margin: 0 auto 28px; max-width: 1200px; }
   .game h2 {
     font-size: 20px;
@@ -65,7 +65,7 @@
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    padding: 6vh 6vw 12vh;
+    padding: 6vh 6vw calc(var(--teams-h, 0px) + 12vh);
     text-align: center;
     z-index: 10;
   }
@@ -92,7 +92,7 @@
   @keyframes fade { from { opacity: 0; transform: scale(.96); } to { opacity: 1; transform: none; } }
 
   #controls {
-    position: absolute; left: 0; right: 0; bottom: 3vh;
+    position: absolute; left: 0; right: 0; bottom: calc(var(--teams-h, 0px) + 3vh);
     display: flex; gap: 12px; justify-content: center; flex-wrap: wrap;
   }
   #controls button {
@@ -126,6 +126,54 @@
   #music-bar.on { visibility: visible; }
   #music-fill { height: 100%; width: 0; background: #ffcc00; }
   #music-note { margin-top: 10px; color: #c9cff5; font-size: 14px; min-height: 1.2em; }
+
+  /* ---------- teams & scores ---------- */
+  #teams {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 20;
+    display: flex; justify-content: center; align-items: flex-end;
+    gap: 14px; padding: 0 16px; overflow-x: auto;
+  }
+  .team {
+    background: #fff; color: #000;
+    border-top-left-radius: 3px; border-top-right-radius: 3px;
+    padding: 6px; min-width: 170px; text-align: center;
+  }
+  .team .name {
+    font-weight: bold; font-size: 20px; white-space: nowrap;
+    border-bottom: 2px solid #000; margin-bottom: 6px; padding: 0 4px;
+    outline: none;
+  }
+  .team .points {
+    background: #2a3698; color: #fff; font-weight: bold; font-size: 22px;
+    padding: 2px 6px; outline: none;
+  }
+  .team .points.neg { color: #ff8080; }
+  .team .wrong {
+    display: none; background: #5a1a1a; color: #fff; font-size: 14px;
+    padding: 2px 4px; margin-top: 4px;
+  }
+  body.imposter-mode .team .wrong { display: block; }
+  .team .wrong span { font-weight: bold; font-size: 16px; outline: none; }
+  .team .wager-row { display: flex; gap: 4px; margin-top: 6px; align-items: stretch; }
+  .team .wager {
+    flex: 1; min-width: 0; width: 70px; font: 16px Verdana, Arial, sans-serif;
+    padding: 2px 4px; border: 1px solid #999; text-align: center;
+  }
+  .team .wager-row button {
+    font: bold 18px monospace; width: 32px; border: none; cursor: pointer;
+    background: #eee; border-radius: 3px;
+  }
+  .team .right { color: #2da94e; }
+  .team .wrong-btn { color: #ff0000; }
+  .team.flash-good { animation: good 1s; }
+  .team.flash-bad { animation: bad 1s; }
+  @keyframes good { from { background: #9be7ad; } to { background: #fff; } }
+  @keyframes bad { from { background: #f5a3a3; } to { background: #fff; } }
+  #add-team {
+    align-self: center; background: rgba(0,0,0,.35); color: #fff;
+    border: 1px dashed #fff; border-radius: 4px; padding: 6px 10px;
+    font: 14px Verdana, Arial, sans-serif; cursor: pointer; white-space: nowrap;
+  }
 </style>
 </head>
 <body>
@@ -164,6 +212,8 @@
 </section>
 
 <!-- Jeopardy "Think!" music. Put the file at images/final-jeopardy/think.m4a -->
+<div id="teams" aria-label="Teams and scores"></div>
+
 <audio id="think" src="images/final-jeopardy/think.m4a" preload="auto"></audio>
 
 <script>
@@ -366,9 +416,113 @@ nextBtn.addEventListener("click", next);
 document.getElementById("back-to-board").addEventListener("click", closeStage);
 document.addEventListener("keydown", function (e) {
   if (!stage.classList.contains("open")) return;
+  if (e.target.closest && e.target.closest("#teams")) return;
   if (e.key === " " || e.key === "Enter" || e.key === "ArrowRight") { e.preventDefault(); next(); }
   else if (e.key === "Escape") closeStage();
   else if ((e.key === "m" || e.key === "M") && step === 2) toggleMusic();
+});
+
+// ---------- teams & scores ----------
+// The game boards save teams and scores in localStorage under this key,
+// so the scores from Round 2 show up here, and changes here are saved back.
+var STATE_KEY = "game-6948852";
+var teamsEl = document.getElementById("teams");
+
+function loadState() {
+  try { return JSON.parse(localStorage.getItem(STATE_KEY)) || {}; } catch (e) { return {}; }
+}
+function saveTeams(teams) {
+  var s = loadState();
+  s.teams = teams;
+  try { localStorage.setItem(STATE_KEY, JSON.stringify(s)); } catch (e) {}
+}
+function readTeamsFromPage() {
+  var out = [];
+  teamsEl.querySelectorAll(".team").forEach(function (el) {
+    out.push({
+      name: el.querySelector(".name").textContent.trim(),
+      points: el.querySelector(".points").textContent.trim(),
+      wrong: el.querySelector(".wrong span").textContent.trim()
+    });
+  });
+  return out;
+}
+function toNum(s) { var n = parseInt(String(s).replace(/[^0-9-]/g, ""), 10); return isNaN(n) ? 0 : n; }
+
+function setPoints(el, n) {
+  var p = el.querySelector(".points");
+  p.textContent = String(n);
+  p.classList.toggle("neg", n < 0);
+}
+
+function renderTeams() {
+  var teams = loadState().teams || [];
+  teamsEl.innerHTML = "";
+  teams.forEach(function (tm, i) { teamsEl.appendChild(makeTeam(tm, i)); });
+  var add = document.createElement("button");
+  add.id = "add-team"; add.type = "button";
+  add.textContent = teams.length ? "+ Team" : "+ Add teams";
+  add.title = "Add a team";
+  add.addEventListener("click", function () {
+    var cur = readTeamsFromPage();
+    cur.push({ name: "Team " + (cur.length + 1), points: "0", wrong: "0" });
+    saveTeams(cur);
+    renderTeams();
+  });
+  teamsEl.appendChild(add);
+  document.body.style.setProperty("--teams-h", teamsEl.offsetHeight + "px");
+}
+
+function makeTeam(tm, i) {
+  var el = document.createElement("div");
+  el.className = "team";
+  el.innerHTML =
+    '<div class="name" contenteditable="true" role="textbox" aria-label="Team name"></div>' +
+    '<div class="points" contenteditable="true" role="textbox" aria-label="Score"></div>' +
+    '<div class="wrong" title="Imposter mode: wrong-answer tally">Wrong: <span contenteditable="true" role="textbox" aria-label="Wrong answer tally"></span></div>' +
+    '<div class="wager-row">' +
+      '<input class="wager" type="number" min="0" placeholder="Wager" aria-label="Wager">' +
+      '<button type="button" class="right" title="Correct: add the wager" aria-label="Correct, add wager">&#10003;</button>' +
+      '<button type="button" class="wrong-btn" title="Wrong: subtract the wager" aria-label="Wrong, subtract wager">&#10007;</button>' +
+    '</div>';
+  el.querySelector(".name").textContent = tm.name || ("Team " + (i + 1));
+  setPoints(el, toNum(tm.points));
+  el.querySelector(".wrong span").textContent = tm.wrong || "0";
+
+  function applyWager(sign) {
+    var w = el.querySelector(".wager");
+    var amt = Math.abs(toNum(w.value));
+    if (!w.value) { w.focus(); return; }
+    setPoints(el, toNum(el.querySelector(".points").textContent) + sign * amt);
+    w.value = "";
+    el.classList.remove("flash-good", "flash-bad");
+    void el.offsetWidth;
+    el.classList.add(sign > 0 ? "flash-good" : "flash-bad");
+    saveTeams(readTeamsFromPage());
+  }
+  el.querySelector(".right").addEventListener("click", function () { applyWager(1); });
+  el.querySelector(".wrong-btn").addEventListener("click", function () { applyWager(-1); });
+  el.querySelectorAll("[contenteditable]").forEach(function (c) {
+    c.addEventListener("input", function () { saveTeams(readTeamsFromPage()); });
+    c.addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); c.blur(); } });
+  });
+  el.querySelector(".points").addEventListener("blur", function () {
+    setPoints(el, toNum(el.querySelector(".points").textContent));
+    saveTeams(readTeamsFromPage());
+  });
+  return el;
+}
+
+// Show the imposter "Wrong" tally when imposter mode is on in the boards.
+try { document.body.classList.toggle("imposter-mode", localStorage.getItem("jeopardy-imposter-mode") === "1"); } catch (e) {}
+
+renderTeams();
+window.addEventListener("resize", function () {
+  document.body.style.setProperty("--teams-h", teamsEl.offsetHeight + "px");
+});
+// If a board is open in another tab, pick up its score changes.
+window.addEventListener("storage", function (e) {
+  if (e.key === STATE_KEY && !teamsEl.contains(document.activeElement)) renderTeams();
 });
 </script>
 </body>
