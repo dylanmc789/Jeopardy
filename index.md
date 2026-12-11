@@ -1,6 +1,8 @@
 <h>Dylan's Jeopardy</h>
-<br><a href="https://dylanmc789.github.io/Jeopardy/jeopardy-2026-round1.html">2026 Round 1</a>
-<br><a href="https://dylanmc789.github.io/Jeopardy/jeopardy-2026-round2.html">2026 Round 2</a>
+<br><a href="https://dylanmc789.github.io/Jeopardy/jeopardy-2026-round1.html">2026 Game 1 Round 1</a>
+<br><a href="https://dylanmc789.github.io/Jeopardy/jeopardy-2026-round2.html">2026 Game 1 Round 2</a>
+<br><a href="https://dylanmc789.github.io/Jeopardy/jeopardy-2026-2-round1.html">2026 Game 2 Round 1</a>
+<br><a href="https://dylanmc789.github.io/Jeopardy/jeopardy-2026-2-round2.html">2026 Game 2 Round 2</a>
 <br><a href="https://dylanmc789.github.io/Jeopardy/jeopardy-2025-round1.html">2025 Round 1</a>
 <br><a href="https://dylanmc789.github.io/Jeopardy/jeopardy-2025-round2.html">2025 Round 2</a>
 <br><a href="https://dylanmc789.github.io/Jeopardy/jeopardy-2024-round1.html">2024 Round 1</a>
