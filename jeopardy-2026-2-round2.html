@@ -2932,7 +2932,7 @@ pageTracker._trackPageview();
 </style>
 <div id="jt-flash"><div class="jt-num"></div></div>
 <script>
-// Manual-start countdown for each clue. T = start/pause, R = reset.
+// Manual-start countdown for each clue. T = start/pause, R = reset. Playing a clue's audio/video also starts it.
 // Flashes across the whole page for the last 10 seconds and plays a buzzer at zero.
 var jTimer = (function(){
     var SECONDS = 30;   // timer length in seconds
@@ -3022,6 +3022,11 @@ var jTimer = (function(){
         if(e.key === "t" || e.key === "T"){ e.preventDefault(); toggle(); }
         else if(e.key === "r" || e.key === "R"){ e.preventDefault(); reset(); }
     });
+    // Pressing play on a clue's audio or video starts the timer too
+    document.addEventListener("play", function(e){
+        var m = document.getElementById("question-modal");
+        if(modal.is_open && m && m.contains(e.target)){ start(); }
+    }, true);
     render();
     return { start:start, stop:stop, reset:reset, toggle:toggle };
 })();
