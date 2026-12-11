@@ -593,54 +593,6 @@ h3, .point-cell {
     margin-top:20px;
 }
 
-#teams div.wrong {
-    display:none;
-    background-color:#5a1a1a;
-    color:#fff;
-    font-size:14px;
-    padding:2px 4px;
-    white-space:nowrap;
-}
-
-body.imposter-mode #teams div.wrong {
-    display:block;
-}
-
-#teams div.wrong .wrong-points {
-    display:inline-block;
-    min-width:40px;
-    font-weight:bold;
-    font-size:18px;
-}
-
-#imposter-mode-wrapper {
-    font-size:22px;
-    margin-top:20px;
-    text-align:center;
-}
-
-#imposter-mode-wrapper label {
-    display:inline-flex;
-    align-items:center;
-    gap:8px;
-    color:#fff;
-    cursor:pointer;
-}
-
-#imposter-mode-wrapper input {
-    width:20px;
-    height:20px;
-    margin:0;
-}
-
-#imposter-mode-wrapper .hint {
-    display:block;
-    font-size:15px;
-    color:#ddd;
-    max-width:500px;
-    margin:4px auto 0;
-}
-
 #options select {
     font-size:22px;
     display:inline-block;
@@ -1711,8 +1663,7 @@ function mini(){
                 var t = teams_dom[i];
                 var name = t.querySelectorAll(".name")[0].textContent;
                 var points = t.querySelectorAll(".points")[0].textContent;
-                var wrong = t.querySelectorAll(".wrong-points")[0].textContent;
-                teams[i] = {name: name, points: points, wrong: wrong}
+                teams[i] = {name: name, points: points}
             }
 
             var inerts = {};
@@ -1836,7 +1787,7 @@ function mini(){
                 }
             }, 100, false)
 
-            on("keyup change input blur focus", "#teams .name, #teams .points, #teams .wrong-points", debouncedSaveState);
+            on("keyup change input blur focus", "#teams .name, #teams .points", debouncedSaveState);
 
             on("click", "#re-init", function(e){
                 e.preventDefault();
@@ -1896,11 +1847,6 @@ function mini(){
                 var fallback = document.querySelectorAll(".grid-row-questions .cell-inner")[0];
                 var val = parseInt(active_question ? active_question.innerText : fallback.innerText, 10);
                 if(this.classList.contains("minus")){
-                    if(document.body.classList.contains("imposter-mode")){
-                        var $wrong = $team.querySelectorAll(".wrong-points")[0];
-                        var wrong = parseInt($wrong.innerText, 10) || 0;
-                        $wrong.innerText = wrong + Math.abs(val);
-                    }
                     val = -val;
                 }
                 $points.innerText = points + val;
@@ -1980,7 +1926,6 @@ function mini(){
                 teams[0].parentElement.appendChild(t);
                 t.querySelectorAll(".name")[0].textContent = "Team " + (i+1)
                 t.querySelectorAll(".points")[0].textContent = "0"
-                t.querySelectorAll(".wrong-points")[0].textContent = "0"
             } else {
                 t = teams[i]
             }
@@ -1999,7 +1944,6 @@ function mini(){
                         var points = old_state.teams[i].points;
                         t.querySelectorAll(".name")[0].textContent = name
                         t.querySelectorAll(".points")[0].textContent = points
-                        t.querySelectorAll(".wrong-points")[0].textContent = old_state.teams[i].wrong || "0"
                     }
                 }
 
@@ -2019,7 +1963,6 @@ function mini(){
                 var t = teams[i];
                 t.querySelectorAll(".name")[0].textContent = "Team " + (i+1)
                 t.querySelectorAll(".points")[0].textContent = "0"
-                t.querySelectorAll(".wrong-points")[0].textContent = "0"
             }
             removeClass(".inert", "inert");
         } else { // coming just restore
@@ -3174,7 +3117,6 @@ function mini(){
                     <div class="team" style="display:none">
                         <div class="name" role="textbox" contenteditable="true">Team 1</div>
                         <div class="points" role="textbox" contenteditable="true">0</div>
-                        <div class="wrong" title="Imposter mode: total value of this team's wrong answers. Click the number to edit it.">Wrong: <span class="wrong-points" role="textbox" aria-label="Wrong answer tally" contenteditable="true">0</span></div>
                         <div class="pointer">
                             <span tabindex="0" aria-label="Add points" role="button" class="plus">+</span>
                             <span tabindex="0" aria-label="Subtract points" role="button" class="minus">-</span>
@@ -3211,26 +3153,6 @@ function mini(){
                     <input type="button" id="re-init" value="Reset" />
                 </span>
             </div>
-
-            <div id="imposter-mode-wrapper">
-                <label><input type="checkbox" id="imposter-mode" /> Imposter mode</label>
-                <span class="hint">Keeps a tally of each team's wrong answers. Pressing a team's &minus; button adds the clue's value, and you can click the tally to edit it.</span>
-            </div>
-            <script>
-                (function(){
-                    var KEY = "jeopardy-imposter-mode";
-                    var box = document.getElementById("imposter-mode");
-                    function apply(on){ document.body.classList.toggle("imposter-mode", on); }
-                    var on = false;
-                    try { on = localStorage.getItem(KEY) === "1"; } catch (e) {}
-                    box.checked = on;
-                    apply(on);
-                    box.addEventListener("change", function(){
-                        apply(box.checked);
-                        try { localStorage.setItem(KEY, box.checked ? "1" : "0"); } catch (e) {}
-                    });
-                })();
-            </script>
 
             <p id="fullscreen" style="display:none" align="center"><span id="windows" style="display:none">Press <kbd >F11</kbd></span> <span id="mac" style="display:none">Select menu option <kbd >View &gt; Enter Fullscreen</kbd></span> for full-screen mode</p>
             <script>

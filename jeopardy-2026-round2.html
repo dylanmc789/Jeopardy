@@ -558,6 +558,21 @@ body.imposter-mode #teams div.wrong {
     font-size:18px;
 }
 
+#teams div.wrong .wrong-plus {
+    display:inline-block;
+    margin-left:4px;
+    padding:0 6px;
+    background-color:#fff;
+    color:#ff0000;
+    font-family:monospace;
+    font-weight:bold;
+    font-size:18px;
+    line-height:20px;
+    border-radius:3px;
+    cursor:pointer;
+    user-select:none;
+}
+
 #imposter-mode-wrapper {
     font-size:22px;
     margin-top:20px;
@@ -1837,6 +1852,22 @@ function mini(){
 
             // handle points clicks
             on("click", ".minus, .plus", handlePoints);
+
+            // Imposter mode: + next to the Wrong tally adds the current clue's value
+            function addWrong(e){
+                var $wrong = closest(this, ".team").querySelectorAll(".wrong-points")[0];
+                var wrong = parseInt($wrong.innerText, 10) || 0;
+                var active_question = document.querySelectorAll(".active-question .cell-inner")[0];
+                var fallback = document.querySelectorAll(".grid-row-questions .cell-inner")[0];
+                var val = parseInt(active_question ? active_question.innerText : fallback.innerText, 10) || 0;
+                $wrong.innerText = wrong + Math.abs(val);
+                debouncedSaveState();
+            }
+            on("mousedown", ".wrong-plus", function(e){ e.preventDefault(); });
+            on("keydown", ".wrong-plus", function(e){
+                if(e.keyCode == 13){ addWrong.call(this, e); }
+            });
+            on("click", ".wrong-plus", addWrong);
         });
 		
 		
@@ -2850,7 +2881,7 @@ function mini(){
                     <div class="team" style="display:none">
                         <div class="name" role="textbox" contenteditable="true">Team 1</div>
                         <div class="points" role="textbox" contenteditable="true">0</div>
-                        <div class="wrong" title="Imposter mode: total value of this team's wrong answers. Click the number to edit it.">Wrong: <span class="wrong-points" role="textbox" aria-label="Wrong answer tally" contenteditable="true">0</span></div>
+                        <div class="wrong" title="Imposter mode: total value of this team's wrong answers. Click the number to edit it.">Wrong: <span class="wrong-points" role="textbox" aria-label="Wrong answer tally" contenteditable="true">0</span> <span class="wrong-plus" role="button" tabindex="0" aria-label="Add this clue's value to the wrong tally" title="Add this clue's value">+</span></div>
                         <div class="pointer">
                             <span tabindex="0" aria-label="Add points" role="button" class="plus">+</span>
                             <span tabindex="0" aria-label="Subtract points" role="button" class="minus">-</span>
@@ -2890,7 +2921,7 @@ function mini(){
 
             <div id="imposter-mode-wrapper">
                 <label><input type="checkbox" id="imposter-mode" /> Imposter mode</label>
-                <span class="hint">Keeps a tally of each team's wrong answers. Pressing a team's &minus; button adds the clue's value, and you can click the tally to edit it.</span>
+                <span class="hint">Keeps a tally of each team's wrong answers. Pressing a team's &minus; button or the + next to its tally adds the clue's value, and you can click the tally to edit it.</span>
             </div>
             <script>
                 (function(){
